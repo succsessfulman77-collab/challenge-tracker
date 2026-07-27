@@ -1,0 +1,1297 @@
+
+part1 = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Challenge Tracker</title>
+<style>
+/* ========== iOS 27 DESIGN SYSTEM ========== */
+@font-face {
+  font-family: 'SF Pro';
+  src: local('-apple-system'), local('BlinkMacSystemFont'), local('SF Pro Display'), local('SF Pro Text');
+}
+
+:root {
+  /* iOS System Colors */
+  --ios-blue: #007AFF;
+  --ios-green: #34C759;
+  --ios-red: #FF3B30;
+  --ios-orange: #FF9500;
+  --ios-yellow: #FFCC00;
+  --ios-purple: #AF52DE;
+  --ios-pink: #FF2D55;
+  --ios-teal: #5AC8FA;
+  --ios-indigo: #5856D6;
+  --ios-gray: #8E8E93;
+  --ios-gray2: #AEAEB2;
+  --ios-gray3: #C7C7CC;
+  --ios-gray4: #D1D1D6;
+  --ios-gray5: #E5E5EA;
+  --ios-gray6: #F2F2F7;
+  
+  /* iOS 27 Surfaces */
+  --bg-primary: #000000;
+  --bg-secondary: #1C1C1E;
+  --bg-tertiary: #2C2C2E;
+  --bg-elevated: #1C1C1E;
+  --separator: #38383A;
+  --separator-light: #48484A;
+  
+  /* Text */
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255,255,255,0.6);
+  --text-tertiary: rgba(255,255,255,0.3);
+  --text-quaternary: rgba(255,255,255,0.18);
+  
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+}
+
+/* Light mode support */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-primary: #F2F2F7;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #F2F2F7;
+    --bg-elevated: #FFFFFF;
+    --separator: #E5E5EA;
+    --separator-light: #D1D1D6;
+    --text-primary: #000000;
+    --text-secondary: rgba(0,0,0,0.55);
+    --text-tertiary: rgba(0,0,0,0.3);
+    --text-quaternary: rgba(0,0,0,0.15);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 17px;
+  line-height: 1.29412;
+  letter-spacing: -0.021em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========== APP SHELL ========== */
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status bar spacer */
+.status-bar {
+  height: env(safe-area-inset-top, 44px);
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+/* Main content area */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  scroll-behavior: smooth;
+}
+
+.content-area::-webkit-scrollbar { display: none; }
+
+/* ========== NAVIGATION HEADER ========== */
+.nav-header {
+  padding: var(--space-sm) var(--space-lg);
+  padding-top: calc(var(--space-sm) + env(safe-area-inset-top, 0px));
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+@media (prefers-color-scheme: light) {
+  .nav-header {
+    background: rgba(242,242,247,0.85);
+  }
+}
+
+.nav-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.nav-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.021em;
+}
+
+.nav-action {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--ios-blue);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.15s;
+}
+
+.nav-action:active {
+  transform: scale(0.88);
+  opacity: 0.8;
+}
+
+/* ========== TAB BAR ========== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(28,28,30,0.72);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-top: 0.5px solid var(--separator);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+}
+
+@media (prefers-color-scheme: light) {
+  .tab-bar {
+    background: rgba(255,255,255,0.72);
+  }
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: none;
+  background: none;
+  color: var(--text-tertiary);
+  position: relative;
+}
+
+.tab-item.active {
+  color: var(--ios-blue);
+}
+
+.tab-item:active {
+  transform: scale(0.9);
+}
+
+.tab-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tab-item.active .tab-icon {
+  transform: translateY(-2px);
+}
+
+.tab-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* ========== SCREEN TRANSITIONS ========== */
+.screen {
+  display: none;
+  animation: screenEnter 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes screenEnter {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ========== CARDS & GROUPS ========== */
+.ios-group {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  margin: var(--space-lg);
+  margin-top: var(--space-sm);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
+
+.ios-cell {
+  display: flex;
+  align-items: center;
+  padding: var(--space-md) var(--space-lg);
+  gap: var(--space-md);
+  border-bottom: 0.5px solid var(--separator);
+  min-height: 52px;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.ios-cell:last-child { border-bottom: none; }
+.ios-cell:active { background: rgba(128,128,128,0.12); }
+
+.cell-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.cell-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.cell-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.cell-detail {
+  font-size: 16px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.cell-chevron {
+  color: var(--text-quaternary);
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+/* ========== PROGRESS ========== */
+.progress-track {
+  height: 5px;
+  background: var(--bg-tertiary);
+  border-radius: 2.5px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 2.5px;
+  transition: width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ========== HERO STATS ========== */
+.hero-stats {
+  display: flex;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  padding-bottom: var(--space-sm);
+}
+
+.hero-stat {
+  flex: 1;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-stat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ios-blue), var(--ios-teal));
+}
+
+.hero-stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.021em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ========== SECTION HEADER ========== */
+.section-header {
+  padding: var(--space-xl) var(--space-lg) var(--space-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.021em;
+}
+
+.section-action {
+  font-size: 15px;
+  color: var(--ios-blue);
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.section-action:active { opacity: 0.6; }
+
+/* ========== FOCUS TIMER HERO ========== */
+.focus-hero-card {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: var(--radius-xl);
+  margin: var(--space-lg);
+  padding: var(--space-3xl) var(--space-xl);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,122,255,0.15);
+}
+
+.focus-hero-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 30%, rgba(0,122,255,0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.focus-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: var(--space-xl);
+}
+
+/* Circular Timer */
+.timer-circle-container {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto var(--space-xl);
+}
+
+.timer-circle-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.timer-circle-bg {
+  fill: none;
+  stroke: rgba(255,255,255,0.08);
+  stroke-width: 8;
+}
+
+.timer-circle-progress {
+  fill: none;
+  stroke: url(#timerGradient);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.timer-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 52px;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: white;
+}
+
+.timer-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+}
+
+/* Duration Chips */
+.chip-row {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: center;
+  margin: var(--space-lg) 0;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  font-family: inherit;
+}
+
+.chip.active {
+  background: var(--ios-blue);
+  color: white;
+  border-color: var(--ios-blue);
+  box-shadow: 0 2px 12px rgba(0,122,255,0.4);
+}
+
+.chip:active { transform: scale(0.92); }
+
+/* App Grid in Focus */
+.app-lock-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+}
+
+.app-lock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1.5px solid transparent;
+  background: rgba(255,255,255,0.04);
+}
+
+.app-lock-item:active { transform: scale(0.9); }
+
+.app-lock-item.locked {
+  border-color: var(--ios-red);
+  background: rgba(255,59,48,0.08);
+}
+
+.app-lock-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all 0.2s;
+}
+
+.app-lock-item.locked .app-lock-icon {
+  opacity: 0.3;
+  position: relative;
+}
+
+.app-lock-item.locked .app-lock-icon::after {
+  content: '🔒';
+  position: absolute;
+  font-size: 20px;
+  opacity: 1;
+}
+
+.app-lock-name {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+}
+
+/* ========== FULLSCREEN FOCUS OVERLAY ========== */
+.focus-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 5000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.focus-overlay.active { display: flex; }
+
+.focus-overlay-timer {
+  font-size: 88px;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.focus-overlay-task {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  opacity: 0.9;
+}
+
+.focus-overlay-msg {
+  font-size: 15px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 32px;
+}
+
+.focus-overlay-apps {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.focus-app-badge {
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255,59,48,0.15);
+  border: 1px solid rgba(255,59,48,0.3);
+  font-size: 13px;
+  color: var(--ios-red);
+  font-weight: 500;
+}
+
+.focus-giveup-btn {
+  padding: 14px 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255,255,255,0.2);
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.focus-giveup-btn:active {
+  background: rgba(255,255,255,0.1);
+  transform: scale(0.95);
+}
+
+/* ========== MODALS ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 4000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-sheet {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--space-lg) var(--space-lg) calc(var(--space-3xl) + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.modal-overlay.active .modal-sheet {
+  transform: translateY(0);
+}
+
+.modal-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--separator-light);
+  margin: 0 auto var(--space-lg);
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: var(--space-xl);
+}
+
+.form-group {
+  margin-bottom: var(--space-lg);
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--separator);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 17px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.form-input:focus {
+  border-color: var(--ios-blue);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.15);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  font-size: 17px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  text-align: center;
+}
+
+.btn:active { transform: scale(0.97); opacity: 0.9; }
+
+.btn-primary { background: var(--ios-blue); color: white; }
+.btn-success { background: var(--ios-green); color: white; }
+.btn-danger { background: var(--ios-red); color: white; }
+.btn-ghost { background: var(--bg-tertiary); color: var(--ios-blue); }
+
+/* ========== CELEBRATION ========== */
+.celebrate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  z-index: 6000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  text-align: center;
+  padding: 40px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.celebrate-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.celebrate-emoji {
+  font-size: 72px;
+  margin-bottom: 20px;
+  animation: celebratePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes celebratePop {
+  0% { transform: scale(0) rotate(-20deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.celebrate-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.celebrate-sub {
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.celebrate-xp {
+  font-size: 48px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--ios-blue), var(--ios-teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 32px;
+}
+
+/* ========== EMPTY STATE ========== */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-secondary);
+}
+
+.empty-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.empty-title {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ========== TOAST ========== */
+.toast {
+  position: fixed;
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(60,60,67,0.9);
+  backdrop-filter: blur(12px);
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 7000;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ========== WEEKLY CHART ========== */
+.weekly-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 140px;
+  padding: 8px 4px;
+}
+
+.w-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.w-bar-track {
+  width: 100%;
+  height: 100px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.w-bar-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, var(--ios-blue), var(--ios-teal));
+  transition: height 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.w-bar-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.w-bar-val {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ========== HEATMAP ========== */
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 4px;
+}
+
+.h-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  transition: all 0.2s;
+}
+
+.h-cell.active { background: var(--ios-blue); }
+.h-cell.active-2 { background: rgba(0,122,255,0.6); }
+.h-cell.active-3 { background: rgba(0,122,255,0.3); }
+.h-cell.today {
+  box-shadow: 0 0 0 2px var(--ios-orange);
+}
+
+/* ========== ACHIEVEMENTS ========== */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 var(--space-lg);
+}
+
+.ach-item {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 16px 8px;
+  text-align: center;
+  transition: all 0.2s;
+  opacity: 0.3;
+  border: 1px solid transparent;
+}
+
+.ach-item.unlocked {
+  opacity: 1;
+  border-color: var(--ios-green);
+  background: linear-gradient(180deg, var(--bg-secondary), rgba(52,199,89,0.06));
+}
+
+.ach-icon { font-size: 28px; margin-bottom: 6px; }
+.ach-name { font-size: 12px; font-weight: 600; }
+.ach-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ========== STATS GRID ========== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+  padding: 0 var(--space-lg);
+}
+
+.stat-box {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.stat-box-value {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-box-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* ========== ARCHIVE ========== */
+.archive-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--space-md) var(--space-lg);
+  padding-top: var(--space-xl);
+}
+
+.completed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(52,199,89,0.15);
+  color: var(--ios-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 400px) {
+  .app-lock-grid { grid-template-columns: repeat(3, 1fr); }
+  .ach-grid { grid-template-columns: repeat(2, 1fr); }
+  .timer-text { font-size: 44px; }
+  .focus-overlay-timer { font-size: 64px; }
+  .hero-stat-value { font-size: 26px; }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.pulse { animation: pulse-soft 2s ease-in-out infinite; }
+
+/* Scrollbar hide */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#007AFF"/>
+      <stop offset="100%" style="stop-color:#5AC8FA"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- Status Bar -->
+  <div class="status-bar"></div>
+
+  <!-- Navigation Header -->
+  <div class="nav-header">
+    <div class="nav-header-inner">
+      <div class="nav-title" id="navTitle">Today</div>
+      <button class="nav-action" id="navAction" onclick="handleNavAction()">+</button>
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content-area" id="contentArea">
+
+    <!-- ========== TODAY SCREEN ========== -->
+    <div class="screen active" id="screen-today">
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="todayXP">0</div>
+          <div class="hero-stat-label">XP</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="todayLevel">1</div>
+          <div class="hero-stat-label">Level</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" style="color: var(--ios-orange)" id="todayStreak">0</div>
+          <div class="hero-stat-label">Streak</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Today's Focus</div>
+        <button class="section-action" onclick="switchTab('focus')">Start →</button>
+      </div>
+
+      <div id="todayFocusList"></div>
+
+      <div class="section-header">
+        <div class="section-title">Active Challenges</div>
+      </div>
+      <div id="todayChallengeList"></div>
+    </div>
+
+    <!-- ========== CHALLENGES SCREEN ========== -->
+    <div class="screen" id="screen-challenges">
+      <div id="challengesList"></div>
+    </div>
+
+    <!-- ========== FOCUS SCREEN ========== -->
+    <div class="screen" id="screen-focus">
+      <div class="focus-hero-card">
+        <div class="focus-label">Focus Session</div>
+
+        <div class="timer-circle-container">
+          <svg class="timer-circle-svg" viewBox="0 0 220 220">
+            <circle class="timer-circle-bg" cx="110" cy="110" r="100"/>
+            <circle class="timer-circle-progress" id="timerCircle" cx="110" cy="110" r="100"
+              stroke-dasharray="628.32" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-text" id="focusTimerText">25:00</div>
+        </div>
+        <div class="timer-sub" id="focusTimerSub">Ready to focus</div>
+
+        <div class="chip-row">
+          <button class="chip" data-min="15" onclick="setDuration(15,this)">15m</button>
+          <button class="chip active" data-min="25" onclick="setDuration(25,this)">25m</button>
+          <button class="chip" data-min="45" onclick="setDuration(45,this)">45m</button>
+          <button class="chip" data-min="60" onclick="setDuration(60,this)">1h</button>
+          <button class="chip" data-min="90" onclick="setDuration(90,this)">90m</button>
+          <button class="chip" data-min="120" onclick="setDuration(120,this)">2h</button>
+        </div>
+
+        <div style="text-align: left; margin-top: 20px;">
+          <div style="font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">Apps to avoid</div>
+          <div class="app-lock-grid" id="focusAppGrid"></div>
+        </div>
+
+        <div style="text-align: left; margin-top: 20px;">
+          <div style="font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">Link to challenge</div>
+          <div id="focusTaskSelect" style="background: rgba(255,255,255,0.06); border-radius: 14px; overflow: hidden;"></div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top: 24px; width: 100%; padding: 16px; font-size: 17px; border-radius: 14px;" id="startFocusBtn" onclick="startFocus()">
+          ▶ Start Focus
+        </button>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Recent Sessions</div>
+      </div>
+      <div id="recentSessions"></div>
+    </div>
+
+    <!-- ========== STATS SCREEN ========== -->
+    <div class="screen" id="screen-stats">
+      <div class="stats-grid" style="margin-top: 8px;">
+        <div class="stat-box">
+          <div class="stat-box-value" id="statTotalHours">0</div>
+          <div class="stat-box-label">Total hours</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-value" id="statCompleted">0</div>
+          <div class="stat-box-label">Completed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-value" id="statBestDay">0</div>
+          <div class="stat-box-label">Best day (h)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-value" id="statAvgDay">0</div>
+          <div class="stat-box-label">Avg/day (h)</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">This Week</div>
+      </div>
+      <div class="ios-group">
+        <div class="weekly-chart" id="weeklyChart"></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Activity</div>
+      </div>
+      <div class="ios-group">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Past Weeks</div>
+      </div>
+      <div id="pastWeeksList"></div>
+    </div>
+
+    <!-- ========== ARCHIVE SCREEN ========== -->
+    <div class="screen" id="screen-archive">
+      <div id="archiveList"></div>
+    </div>
+
+  </div><!-- /content-area -->
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="switchTab('today')">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">Today</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('challenges')">
+      <span class="tab-icon">🎯</span>
+      <span class="tab-label">Challenges</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('focus')">
+      <span class="tab-icon">🧘</span>
+      <span class="tab-label">Focus</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('stats')">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">Stats</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('archive')">
+      <span class="tab-icon">🏆</span>
+      <span class="tab-label">Archive</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Fullscreen Focus Overlay -->
+<div class="focus-overlay" id="focusOverlay">
+  <div style="font-size: 64px; margin-bottom: 20px; animation: pulse-soft 2s infinite;">🎯</div>
+  <div class="focus-overlay-task" id="overlayTask">Focus</div>
+  <div class="focus-overlay-timer" id="overlayTimer">25:00</div>
+  <div class="focus-overlay-msg" id="overlayMsg">Stay focused. Avoid distractions.</div>
+  <div class="focus-overlay-apps" id="overlayApps"></div>
+  <button class="focus-giveup-btn" onclick="endFocusEarly()">End Session</button>
+  <div style="margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.25);">Closing this tab will break your streak</div>
+</div>
+
+<!-- Celebration Overlay -->
+<div class="celebrate-overlay" id="celebrateOverlay">
+  <div class="celebrate-emoji" id="celebrateEmoji">🎉</div>
+  <div class="celebrate-title" id="celebrateTitle">Focus Complete!</div>
+  <div class="celebrate-sub" id="celebrateSub">Great work staying focused</div>
+  <div class="celebrate-xp" id="celebrateXP">+25 XP</div>
+  <button class="btn btn-primary" style="min-width: 200px;" onclick="closeCelebrate()">Continue</button>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">New Challenge</div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="taskName" placeholder="e.g. Read 20 books">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Target hours</label>
+      <input class="form-input" id="taskTarget" type="number" min="0.5" step="0.5" placeholder="20">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-input" id="taskCategory">
+        <option value="reading">📚 Reading</option>
+        <option value="english">🌍 English</option>
+        <option value="coding">💻 Coding</option>
+        <option value="exercise">💪 Exercise</option>
+        <option value="design">🎨 Design</option>
+        <option value="math">🔢 Math</option>
+        <option value="writing">✍️ Writing</option>
+        <option value="music">🎵 Music</option>
+        <option value="other">📌 Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Time Modal -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Time</div>
+    <div class="form-group">
+      <label class="form-label">Hours spent</label>
+      <input class="form-input" id="logHours" type="number" step="0.1" min="0.1" placeholder="1.5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeLogModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLog()">Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+'''
+
+print(f"Part 1 length: {len(part1)}")
+print("Part 1 ready")
